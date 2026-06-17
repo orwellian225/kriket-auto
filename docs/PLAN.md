@@ -99,11 +99,11 @@ Conversation states: `draft → outreach_sent → negotiating → awaiting_human
 - [x] Auto-outreach: opening email drafted by the same decider on stock activation
 - [ ] _Follow-ups:_ extract a standalone worker process for horizontal scaling; richer prompt/transcript context; notify user on escalation
 
-### Phase 4 — Conversations UI & human takeover
+### Phase 4 — Conversations UI & human takeover ✅
 
-- [ ] Chat window with live updates (poll → SSE)
-- [ ] "Take over" toggle + manual send
-- [ ] Real dashboard metrics
+- [x] Chat thread with live updates (4s poll via `invalidate('app:conversation')`) → SSE later
+- [x] "Take over" / "Hand back to assistant" toggle (hand-back re-queues a turn) + manual send
+- [x] Real dashboard metrics (active stock, live, awaiting human, closed this month) + recent conversations
 
 ### Phase 5 — Stock selling / handoff
 

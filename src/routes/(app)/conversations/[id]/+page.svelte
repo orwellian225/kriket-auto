@@ -1,10 +1,18 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { enhance } from '$app/forms';
+	import { invalidate } from '$app/navigation';
 	import type { PageData, ActionData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 
 	const conv = $derived(data.conversation);
+
+	// Poll for buyer replies and assistant turns that arrive out of band.
+	onMount(() => {
+		const id = setInterval(() => invalidate('app:conversation'), 4000);
+		return () => clearInterval(id);
+	});
 
 	const stateLabels: Record<string, string> = {
 		draft: 'Draft',
@@ -49,6 +57,15 @@
 		<span class="controller" class:human={conv.controller === 'human'}>
 			{conv.controller === 'human' ? 'You have control' : 'Assistant has control'}
 		</span>
+		{#if conv.controller === 'human'}
+			<form method="post" action="?/handBack" use:enhance>
+				<button class="btn ctrl-btn" type="submit">Hand back to assistant</button>
+			</form>
+		{:else}
+			<form method="post" action="?/takeOver" use:enhance>
+				<button class="btn ctrl-btn" type="submit">Take over</button>
+			</form>
+		{/if}
 	</div>
 </header>
 
@@ -214,5 +231,9 @@
 	.controller.human {
 		color: var(--accent);
 		font-weight: 600;
+	}
+	.ctrl-btn {
+		padding: 0.3rem 0.6rem;
+		font-size: 0.8rem;
 	}
 </style>

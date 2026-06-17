@@ -5,6 +5,7 @@ import { conversation, message } from '$lib/server/db/schema';
 import { requireOrgContext } from '$lib/server/context';
 import { replyAddress } from '$lib/server/email/address';
 import { sendEmail } from '$lib/server/email/gateway';
+import { enqueueNegotiationTurn } from '$lib/server/queue';
 import type { Actions, PageServerLoad } from './$types';
 
 async function loadConversation(organizationId: string, id: string) {
@@ -20,6 +21,9 @@ async function loadConversation(organizationId: string, id: string) {
 
 export const load: PageServerLoad = async (event) => {
 	const { organizationId } = await requireOrgContext(event);
+	// Lets the client re-fetch this load on a timer to pick up buyer replies and
+	// assistant turns that land out of band.
+	event.depends('app:conversation');
 	const conv = await loadConversation(organizationId, event.params.id);
 	if (!conv) error(404, 'Conversation not found');
 
@@ -84,6 +88,39 @@ export const actions: Actions = {
 				.where(eq(conversation.id, conv.id));
 		});
 
+		return { success: true };
+	},
+
+	takeOver: async (event) => {
+		const { organizationId } = await requireOrgContext(event);
+		await db
+			.update(conversation)
+			.set({ controller: 'human' })
+			.where(
+				and(eq(conversation.id, event.params.id), eq(conversation.organizationId, organizationId))
+			);
+		return { success: true };
+	},
+
+	handBack: async (event) => {
+		const { organizationId } = await requireOrgContext(event);
+		const conv = await loadConversation(organizationId, event.params.id);
+		if (!conv) error(404, 'Conversation not found');
+
+		// Return control to the assistant. If it was escalated or the buyer is
+		// waiting on a reply, resume negotiating and queue the next turn.
+		const lastInbound = [...conv.messages].reverse().find((m) => m.direction === 'inbound');
+		const lastMessage = conv.messages.at(-1);
+		const resumable = conv.state !== 'closed_won' && conv.state !== 'closed_lost';
+
+		await db
+			.update(conversation)
+			.set({ controller: 'llm', state: resumable ? 'negotiating' : conv.state })
+			.where(eq(conversation.id, conv.id));
+
+		if (resumable && lastInbound && lastMessage?.direction === 'inbound') {
+			await enqueueNegotiationTurn(conv.id);
+		}
 		return { success: true };
 	}
 };
