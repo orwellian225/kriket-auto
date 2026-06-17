@@ -8,6 +8,13 @@
       "when": 1781682953049,
       "tag": "0000_first_saracen",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1781683312853,
+      "tag": "0001_whole_squirrel_girl",
+      "breakpoints": true
     }
   ]
 }

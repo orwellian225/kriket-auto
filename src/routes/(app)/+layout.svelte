@@ -10,7 +10,9 @@
 	const nav = [
 		{ href: '/', label: 'Dashboard', icon: '◉' },
 		{ href: '/stock', label: 'Stock', icon: '▦' },
-		{ href: '/conversations', label: 'Conversations', icon: '✉' }
+		{ href: '/buyers', label: 'Buyers', icon: '◈' },
+		{ href: '/conversations', label: 'Conversations', icon: '✉' },
+		{ href: '/settings', label: 'Settings', icon: '⚙' }
 	];
 
 	function isActive(href: string) {

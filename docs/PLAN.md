@@ -72,13 +72,14 @@ Conversation states: `draft → outreach_sent → negotiating → awaiting_human
 - [x] Design system: cyan(30)/orange(10) on neutral 60/30/10 base, light+dark, sans type
 - [x] App shell + nav (Dashboard / Stock / Conversations)
 
-### Phase 1 — Domain model, buyer directory & stock
+### Phase 1 — Domain model, buyer directory & stock 🚧
 
-- [ ] Drizzle schemas + migrations for the model above
-- [ ] Product-type taxonomy CRUD
-- [ ] Buyer directory CRUD (+ product-type/company associations), CSV import
-- [ ] Stock Processing page: upload/list/edit stock, `jsonb` custom fields, CSV import
-- [ ] Dashboard skeleton (static cards)
+- [x] Drizzle schemas + migrations for the model above
+- [x] Product-type taxonomy CRUD (`/settings`)
+- [x] Buyer directory CRUD (+ product-type associations) — _CSV import deferred_
+- [x] Stock Processing page: create/list stock, `jsonb` custom fields, status transitions — _inline edit + CSV import deferred_
+- [x] Dashboard skeleton (static cards) _(delivered in Phase 0)_
+- [ ] _Follow-ups:_ CSV import (buyers + stock), inline edit of buyers/stock
 
 ### Phase 2 — Email gateway (both directions)
 
