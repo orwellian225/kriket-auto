@@ -4,6 +4,7 @@ import { env } from '$env/dynamic/private';
 import { db } from '$lib/server/db';
 import { conversation, message } from '$lib/server/db/schema';
 import { tokenFromAddress } from '$lib/server/email/address';
+import { enqueueNegotiationTurn } from '$lib/server/queue';
 
 /** Postmark inbound webhook payload (only the fields we use). */
 interface InboundPayload {
@@ -105,7 +106,7 @@ export const POST: RequestHandler = async ({ request, url }) => {
 		});
 
 		// A buyer reply moves the negotiation forward unless a human has taken
-		// over or it's already terminal. Phase 3 will enqueue the LLM turn here.
+		// over or it's already terminal.
 		if (conv.state === 'outreach_sent' || conv.state === 'draft') {
 			await tx
 				.update(conversation)
@@ -113,6 +114,13 @@ export const POST: RequestHandler = async ({ request, url }) => {
 				.where(eq(conversation.id, conv.id));
 		}
 	});
+
+	// Let the assistant respond, unless a human has taken control or the
+	// conversation is already closed. The worker runs the turn out of band.
+	const dormant = conv.state === 'closed_won' || conv.state === 'closed_lost';
+	if (conv.controller === 'llm' && !dormant) {
+		await enqueueNegotiationTurn(conv.id);
+	}
 
 	return json({ ok: true });
 };

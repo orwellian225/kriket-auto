@@ -3,6 +3,7 @@ import { db } from './db';
 import { buyer, buyerProductType, conversation, message, stockItem } from './db/schema';
 import { generateReplyToken, replyAddress } from './email/address';
 import { sendEmail } from './email/gateway';
+import { draftOpening } from './negotiation/engine';
 
 export interface OutreachResult {
 	matched: number;
@@ -78,15 +79,17 @@ export async function startOutreach(opts: OutreachOptions): Promise<OutreachResu
 
 		const token = generateReplyToken();
 		const subject = `${item.sku} — availability and pricing`;
-		const text = composeOutreach({
+		const { message: text, offer } = await draftOpening({
 			organizationName,
 			buyerCompany: b.company,
 			contactName: b.contactName,
 			sku: item.sku,
 			description: item.description,
 			quantity: item.quantity,
-			price: item.priceStart,
-			currency: item.currency
+			currency: item.currency,
+			priceFloor: Number(item.priceFloor),
+			priceStart: Number(item.priceStart),
+			currentOffer: null
 		});
 
 		await db.transaction(async (tx) => {
@@ -99,7 +102,7 @@ export async function startOutreach(opts: OutreachOptions): Promise<OutreachResu
 					replyToken: token,
 					state: 'outreach_sent',
 					controller: 'llm',
-					currentOffer: item.priceStart,
+					currentOffer: offer.toFixed(2),
 					subject
 				})
 				.returning({ id: conversation.id });
@@ -130,31 +133,4 @@ export async function startOutreach(opts: OutreachOptions): Promise<OutreachResu
 		created,
 		skipped: matchedBuyers.length - created
 	};
-}
-
-interface OutreachCopy {
-	organizationName: string;
-	buyerCompany: string;
-	contactName: string | null;
-	sku: string;
-	description: string | null;
-	quantity: number;
-	price: string;
-	currency: string;
-}
-
-function composeOutreach(c: OutreachCopy): string {
-	const greeting = c.contactName ? `Hi ${c.contactName},` : `Hi ${c.buyerCompany} team,`;
-	const itemLine = c.description ? `${c.description} (SKU ${c.sku})` : `SKU ${c.sku}`;
-	return [
-		greeting,
-		'',
-		`We have ${c.quantity} units of ${itemLine} available and thought ${c.buyerCompany} might be interested.`,
-		`Our asking price is ${c.currency} ${Number(c.price).toFixed(2)} per unit, and we're open to discussing volume.`,
-		'',
-		'Would you like to talk numbers? Just reply to this email.',
-		'',
-		`Best,`,
-		`${c.organizationName}`
-	].join('\n');
 }

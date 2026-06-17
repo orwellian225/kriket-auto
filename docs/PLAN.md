@@ -91,12 +91,13 @@ Conversation states: `draft → outreach_sent → negotiating → awaiting_human
 - [x] Persist + render a conversation as a chat thread (+ manual reply → human takeover)
 - [ ] _Follow-ups:_ Postmark inbound signature verification proper, References-chain accumulation
 
-### Phase 3 — LLM negotiation engine
+### Phase 3 — LLM negotiation engine ✅
 
-- [ ] Claude client + negotiation system prompt + tools (`send_reply`, `propose_price`, `escalate_to_human`)
-- [ ] Floor clamping + PO/Invoice detection → `awaiting_human`
-- [ ] pg-boss + standalone worker process; webhook enqueues turns (idempotent)
-- [ ] Auto-outreach: generate & send first email to matched buyers on stock activation
+- [x] Claude client (`@anthropic-ai/sdk`, `claude-sonnet-4-6`) with a forced `negotiate` tool — **gated behind `ANTHROPIC_API_KEY`; deterministic stub when unset (no API usage/billing)**
+- [x] Floor clamping (`clampOffer`) + PO/Invoice detection (`detectHandoff`) → `awaiting_human`; `controller=human` no-op
+- [x] pg-boss queue; webhook enqueues turns (singleton-key deduped, retried). **Worker runs in-process** (SvelteKit `$lib`/`$env` can't be imported by a bare worker binary)
+- [x] Auto-outreach: opening email drafted by the same decider on stock activation
+- [ ] _Follow-ups:_ extract a standalone worker process for horizontal scaling; richer prompt/transcript context; notify user on escalation
 
 ### Phase 4 — Conversations UI & human takeover
 
