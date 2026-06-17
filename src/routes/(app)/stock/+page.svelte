@@ -38,6 +38,12 @@
 	</button>
 </header>
 
+{#if form?.outreach}
+	<p class="banner">{form.outreach}</p>
+{:else if form?.message && !showForm}
+	<p class="banner banner-error">{form.message}</p>
+{/if}
+
 {#if showForm}
 	<section class="card form-card">
 		<form method="post" action="?/createStock" use:enhance>
@@ -147,6 +153,12 @@
 						<td><span class="status status-{item.status}">{item.status}</span></td>
 						<td class="right">
 							<div class="row-actions">
+								{#if item.status === 'active'}
+									<form method="post" action="?/startOutreach" use:enhance>
+										<input type="hidden" name="id" value={item.id} />
+										<button class="btn-text primary" type="submit">Start outreach</button>
+									</form>
+								{/if}
 								{#if statusActions[item.status]}
 									<form method="post" action="?/setStatus" use:enhance>
 										<input type="hidden" name="id" value={item.id} />
@@ -185,6 +197,19 @@
 	}
 	.form-card {
 		margin-bottom: 1.5rem;
+	}
+	.banner {
+		margin: 0 0 1.5rem;
+		padding: 0.7rem 1rem;
+		border-radius: var(--radius-md);
+		background: var(--primary-subtle);
+		color: var(--primary);
+		font-weight: 600;
+		font-size: 0.9rem;
+	}
+	.banner-error {
+		background: var(--accent-subtle);
+		color: var(--accent);
 	}
 	.grid {
 		display: grid;

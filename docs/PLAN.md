@@ -81,14 +81,15 @@ Conversation states: `draft → outreach_sent → negotiating → awaiting_human
 - [x] Dashboard skeleton (static cards) _(delivered in Phase 0)_
 - [ ] _Follow-ups:_ CSV import (buyers + stock), inline edit of buyers/stock
 
-### Phase 2 — Email gateway (both directions)
+### Phase 2 — Email gateway (both directions) ✅
 
-- [ ] Postmark outbound send wrapper
-- [ ] Inbound webhook route (`/api/inbound`) with signature verification
-- [ ] Per-conversation reply addressing (`conv+<token>@…`) + `Message-ID`/`References` threading
-- [ ] Outreach send path + inbound-intake path against shared conversation/message model
-- [ ] Buyer matching (stock `product_type` → buyers) to seed conversations
-- [ ] Persist + render a conversation as a chat thread
+- [x] Postmark outbound send wrapper (dev console fallback when no token)
+- [x] Inbound webhook route (`/api/inbound`) with secret auth (Basic Auth / `?token=`)
+- [x] Per-conversation reply addressing (`conv+<token>@…`) + `In-Reply-To` threading
+- [x] Outreach send path + inbound-intake path against shared conversation/message model
+- [x] Buyer matching (stock `product_type` → buyers) to seed conversations
+- [x] Persist + render a conversation as a chat thread (+ manual reply → human takeover)
+- [ ] _Follow-ups:_ Postmark inbound signature verification proper, References-chain accumulation
 
 ### Phase 3 — LLM negotiation engine
 

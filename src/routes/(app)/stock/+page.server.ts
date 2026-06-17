@@ -3,6 +3,7 @@ import { and, eq, asc, desc } from 'drizzle-orm';
 import { db } from '$lib/server/db';
 import { stockItem, productType } from '$lib/server/db/schema';
 import { requireOrgContext } from '$lib/server/context';
+import { startOutreach } from '$lib/server/conversations';
 import type { Actions, PageServerLoad } from './$types';
 
 const STATUSES = ['draft', 'active', 'paused', 'sold', 'archived'] as const;
@@ -115,5 +116,28 @@ export const actions: Actions = {
 			.where(and(eq(stockItem.id, id), eq(stockItem.organizationId, organizationId)));
 
 		return { success: true };
+	},
+
+	startOutreach: async (event) => {
+		const { organizationId, organizationName } = await requireOrgContext(event);
+		const data = await event.request.formData();
+		const id = data.get('id')?.toString() ?? '';
+
+		try {
+			const result = await startOutreach({ organizationId, organizationName, stockItemId: id });
+			if (result.matched === 0) {
+				return fail(400, {
+					message: 'No buyers match this item — set a product type and tag buyers with it first.'
+				});
+			}
+			return {
+				success: true,
+				outreach: `Opened ${result.created} new conversation(s)${
+					result.skipped ? `, skipped ${result.skipped} already contacted` : ''
+				}.`
+			};
+		} catch {
+			return fail(500, { message: 'Could not start outreach' });
+		}
 	}
 };

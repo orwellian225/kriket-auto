@@ -4,6 +4,7 @@ import { auth } from './auth';
 export interface OrgContext {
 	userId: string;
 	organizationId: string;
+	organizationName: string;
 }
 
 /**
@@ -24,5 +25,5 @@ export async function requireOrgContext(event: RequestEvent): Promise<OrgContext
 	const activeId = event.locals.session?.activeOrganizationId;
 	const active = orgs.find((o) => o.id === activeId) ?? orgs[0];
 
-	return { userId: event.locals.user.id, organizationId: active.id };
+	return { userId: event.locals.user.id, organizationId: active.id, organizationName: active.name };
 }
