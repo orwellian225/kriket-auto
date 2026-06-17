@@ -11,6 +11,7 @@ You are able to use the Svelte MCP server, where you have access to comprehensiv
 ## Git Commits
 
 scoped commits:
+
 ```
 <scope>':' <short-description> '['<type>']'
 <long-description>
@@ -19,17 +20,15 @@ scoped commits:
 
 `<scope> ::= <scope-level> ('/' <scope>)?`
 Scope is the concept / feature / component being worked on. It can have sublevels.
-Common scopes: 
-    - `global`: effects entire code base
-    - `misc`: about items not belong to anything specific
+Common scopes: - `global`: effects entire code base - `misc`: about items not belong to anything specific
 
 `<type> ::= 'feat' | 'change' | 'refactor' | 'fix' | 'chore'`
 The four types of commits are:
+
 - `feat`: a new element added to the code base
 - `change`: a pre-existing component that is being changed
 - `refactor`: a pre-existing element that is behaviourly unmodified but the underlying code changes
 - `chore`: a commit to handle version bumps, updating readme etcs - i.e. not changes to the code
-
 
 ## Available Svelte MCP Tools:
 
